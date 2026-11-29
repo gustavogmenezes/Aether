@@ -32,6 +32,11 @@ MVP completion requires `R/E/I/A` for every validation.
   the provider boundary through ADR 0017.
 - Domain scope remains all 31 validations.
 - Completion is not claimed from representation alone.
+- The [validation readiness baseline](mvp-readiness.md) records current partial
+  evidence and outstanding acceptance work.
+- The [M0 baseline](m0-baseline.md) documents reference-world requirements and
+  package ownership/dependencies. M0's documentation deliverables are complete;
+  this does not approve M1 policies or imply MVP implementation completion.
 
 ## Phase M1 — Reference decisions
 
@@ -49,6 +54,9 @@ Resolve enough DEC policy to build the single reference world:
 Each decision records alternatives, consequences, configuration boundaries,
 and tests. Local machine benchmark observations never become universal model
 judgments.
+
+The [DEC-013 recovery draft](dec-013-recovery-state-machine.md) is an M1
+proposal for review; the recovery state machine remains unapproved.
 
 ## Phase M2 — Executable composition root
 

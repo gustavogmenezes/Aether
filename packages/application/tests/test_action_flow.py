@@ -231,6 +231,94 @@ def test_delivery_failure_preserves_run_and_resumes_without_re_simulation(
     database.dispose()
 
 
+@pytest.mark.parametrize("stage", ["generated", "confirmed"])
+@pytest.mark.parametrize(
+    "changed_field",
+    ["player_id", "protagonist_character_id", "world_id", "timeline_id"],
+)
+def test_replay_rejects_different_context_before_presentation(
+    tmp_path: Path, stage: str, changed_field: str
+) -> None:
+    database, world_id, timeline_id, protagonist_id, initial_time = setup_world(
+        tmp_path
+    )
+
+    class InterruptedDelivery(DirectPresentationDelivery):
+        def deliver(self, draft: NarrativeDraft):
+            raise RuntimeError("delivery interrupted")
+
+    action = player_input(world_id, timeline_id, protagonist_id)
+    if stage == "generated":
+        with pytest.raises(RuntimeError, match="delivery interrupted"):
+            service(database, delivery=InterruptedDelivery()).execute(action)
+    else:
+        service(database).execute(action)
+
+    value = "another-player" if changed_field == "player_id" else uuid4()
+    mismatched = action.model_copy(update={changed_field: value})
+    with pytest.raises(ActionValidationError, match="different"):
+        service(database).execute(mismatched)
+
+    with SqlAlchemySimulationUnitOfWork(database.session_factory) as uow:
+        assert uow.repository.get_clock(world_id, timeline_id).current_time == (
+            initial_time + timedelta(seconds=5)
+        )
+        presentation = uow.repository.get_presentation_by_run(action.simulation_run_id)
+        assert presentation is not None
+        assert presentation.status == (
+            PresentationStatus.GENERATED
+            if stage == "generated"
+            else PresentationStatus.CONFIRMED
+        )
+    with database.session_factory() as session:
+        assert session.scalar(select(func.count(NarrativeStateModel.state_id))) == (
+            0 if stage == "generated" else 1
+        )
+    database.dispose()
+
+
+def test_narrator_failure_after_commit_resumes_without_repeating_events(
+    tmp_path: Path,
+) -> None:
+    database, world_id, timeline_id, protagonist_id, initial_time = setup_world(
+        tmp_path
+    )
+    with SqlAlchemySimulationUnitOfWork(database.session_factory) as uow:
+        uow.repository.schedule_event(
+            ScheduledEvent(
+                event_id=uuid4(),
+                world_id=world_id,
+                timeline_id=timeline_id,
+                scheduled_at=initial_time + timedelta(seconds=1),
+                event_type="off-screen-event",
+                source_type="test",
+                source_id="recovery",
+                payload_version="1",
+                payload={},
+            )
+        )
+
+    class InterruptedNarrator(TemplateNarrator):
+        def narrate(self, context: NarrativeContext) -> NarrativeDraft:
+            raise RuntimeError("narrator interrupted")
+
+    action = player_input(world_id, timeline_id, protagonist_id)
+    with pytest.raises(RuntimeError, match="narrator interrupted"):
+        service(database, narrator=InterruptedNarrator()).execute(action)
+
+    result = service(database).execute(action)
+    assert result.content
+    with SqlAlchemySimulationUnitOfWork(database.session_factory) as uow:
+        assert uow.repository.get_clock(world_id, timeline_id).current_time == (
+            initial_time + timedelta(seconds=5)
+        )
+    with database.session_factory() as session:
+        assert session.scalar(select(func.count(EventLedgerModel.event_id))) == 1
+        assert session.scalar(select(func.count(NarrativePresentationModel.presentation_id))) == 1
+        assert session.scalar(select(func.count(NarrativeStateModel.state_id))) == 1
+    database.dispose()
+
+
 def test_narrator_cannot_introduce_unconfirmed_claims(tmp_path: Path) -> None:
     database, world_id, timeline_id, protagonist_id, _ = setup_world(tmp_path)
 

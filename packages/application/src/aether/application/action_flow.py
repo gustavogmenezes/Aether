@@ -120,6 +120,18 @@ class ActionExecutionService:
         run: SimulationRunRecord,
         presentation: PresentationRecord | None,
     ) -> ActionFlowResult:
+        if (
+            run.operation != "advance-time"
+            or run.world_id != player_input.world_id
+            or run.timeline_id != player_input.timeline_id
+        ):
+            raise ActionValidationError(
+                "Simulation run ID is associated with a different operation, world or timeline"
+            )
+        proposal, validation = self._load_action_proposal(
+            run.simulation_run_id,
+            player_input,
+        )
         if presentation is not None:
             if presentation.status == PresentationStatus.CONFIRMED:
                 return ActionFlowResult(
@@ -130,10 +142,6 @@ class ActionExecutionService:
                 )
             return self._confirm_generated(player_input, presentation)
 
-        proposal, validation = self._load_action_proposal(
-            run.simulation_run_id,
-            player_input,
-        )
         command = self._command_from(player_input, proposal, validation)
         if run.status in {
             SimulationRunStatus.PREPARED,

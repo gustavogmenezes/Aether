@@ -84,6 +84,9 @@ Fine-tuning/LoRA is not an initial premise. Graphify is a code-graph development
 
 The approved architectural direction remains binding while these specifications are open.
 
+`dec-013-recovery-state-machine.md` is a draft reference recovery proposal; it
+does not approve the state machine or resolve DEC-013.
+
 ## Operational model benchmark drafts
 
 - `operational-model-benchmark.md` defines the required evidence protocol.

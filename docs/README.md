@@ -20,7 +20,11 @@
 The MVP scope is frozen in `specifications/mvp-scope.md`: all 31 validations
 must become represented, executable, integrated, and acceptance-tested.
 `specifications/implementation-roadmap.md` defines the delivery sequence and
-release gate.
+release gate. `specifications/mvp-readiness.md` tracks the current evidence and
+remaining acceptance work for each validation. `specifications/m0-baseline.md`
+collects the reference-world product requirements and package boundaries.
+`specifications/dec-013-recovery-state-machine.md` proposes a recovery policy
+for review; DEC-013 remains open.
 
 Operational model selection is governed by
 `specifications/operational-model-benchmark.md` and the draft records

@@ -14,6 +14,9 @@
 - Decision status / open items
 - All-domain MVP scope freeze
 - Phase M0–M12 all-validation implementation roadmap
+- Per-validation MVP readiness baseline and outstanding acceptance evidence
+- M0 reference-world requirements and package dependency/ownership baseline
+- Draft DEC-013 recovery state machine and acceptance criteria
 - Python monorepo with package-level contexts for contracts, domain, engines, application, and infrastructure
 - SQLite/Alembic transactional-core implementation and tests
 - ADR 0001 for the initial transactional-core technology
