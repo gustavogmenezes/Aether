@@ -21,6 +21,11 @@ Record at every run:
 The current reference machine is an NVIDIA RTX 3060 with 12 GB VRAM and 16 GB
 RAM. This is a benchmark target, not an architectural dependency.
 
+Every result is scoped to the measured machine, runtime, model version,
+quantization, and configuration. Results must not be presented as a universal
+judgment of a model or as a reason to hard-code that model into the repository.
+Users retain provider and model selection.
+
 ## 2. Capabilities to evaluate
 
 Every candidate must be tested independently for:
@@ -69,6 +74,11 @@ Collect:
 
 Run at least five warm repetitions and three cold-load repetitions per
 candidate/configuration. Report distributions, not only averages.
+
+The harness stops a benchmark pass after the first client timeout by default.
+This prevents timed-out Ollama server work from contaminating later requests as
+an implicit queue. The timeout is recorded as a failed run; the benchmark does
+not submit additional scenarios until the server is confirmed idle.
 
 ## 5. Concurrency
 

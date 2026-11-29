@@ -19,8 +19,10 @@ application validation. No provider may write directly to persistence or
 mechanical state.
 
 Concrete local model, quantization, keep-alive values, concurrency, and
-context limits remain benchmark-derived DEC-001/002/003 choices. The adapter
-does not approve them.
+context limits remain user/hardware-profile choices supported by DEC-001/002/003
+benchmarks. The adapter does not approve or hard-code them. Benchmark evidence
+is scoped to the producing machine and configuration and is not a global
+judgment of a model family.
 
 Future API providers may implement the same protocol under
 `future-model-api-provider.md`. Secrets remain runtime inputs, and external
@@ -29,6 +31,8 @@ requests require explicit user opt-in.
 ## Consequences
 
 - A user can select any installed Ollama model without changing domain code.
+- A user can select a local service, API-compatible endpoint, or future
+  authenticated provider without changing domain/application contracts.
 - An unavailable service fails explicitly and remains recoverable.
 - Benchmarking and production agent calls use the same capability boundary.
 - API credentials and provider-specific schemas do not enter domain state.

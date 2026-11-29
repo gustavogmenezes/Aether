@@ -26,4 +26,12 @@ Use measured peak VRAM, host RAM, latency degradation, correctness, and OOM
 behavior from the benchmark suite. Limits must be derived from sustained
 operation with a safety reserve, not a successful single request.
 
-No numeric budget or concurrency limit is approved in this draft.
+## User and hardware profile
+
+Resource limits are runtime and hardware profile values, not model judgments.
+Users must be able to configure or approve a profile for their own RAM, VRAM,
+runtime, image workload, and selected model.
+
+Any admitted default must expose explicit queue, deny, timeout, and OOM
+behavior. No numeric safety reserve or final concurrency limit is approved
+until the selected local or remote provider profile is benchmarked.

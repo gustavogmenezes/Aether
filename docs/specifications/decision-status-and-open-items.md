@@ -44,6 +44,11 @@ All 31 validations are approved; Validation 31 is approved conceptually. Reconst
 
 `../decisions/00002-model-decisions.md` (AETHER-ARCH-OPR-001) is **APPROVED** as the project-wide Reference Operational Profile. It approves the local-first, single-user, event-driven, resource-bounded, deterministic-authority, reproducible, and recoverable operating principles. It does not select concrete models or authorize completion of unresolved quantitative policies without the required benchmarks, specifications, or ADRs.
 
+`mvp-scope.md` and `../architecture/adr/0018-mvp-all-domain-scope-freeze.md`
+freeze all 31 validations into MVP scope. A domain is not complete because its
+records exist; it must be represented, executable, integrated, and
+acceptance-tested.
+
 ## Approved development decisions
 
 - English is mandatory throughout source, documentation, tests, prompts, artifacts, identifiers, and developer/user-facing project content.
@@ -88,3 +93,8 @@ The approved architectural direction remains binding while these specifications 
 
 Their current status is evidence-gathering. No model, runtime, lifecycle value,
 or concurrency limit is approved merely by the existence of these drafts.
+
+Machine-local benchmark outputs are evidence for the hardware and user-selected
+provider that produced them. They must not become repository-wide judgments
+about model capability or mandatory model choices. Users may supply any
+compatible local service/model or explicitly opted-in API provider.

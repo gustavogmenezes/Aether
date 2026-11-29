@@ -9,6 +9,7 @@ This repository contains the Aether Storytelling System architectural specificat
 - `AGENTS.md` with mandatory rules for coding agents.
 - Glossary, decision map, cross-system contracts, and implementation roadmap.
 - Decision records in `docs/decisions/`: an approved foundational decision and an approved operational model.
+- A frozen all-domain MVP scope in `docs/specifications/mvp-scope.md`.
 
 **Reading rule:** explicitly approved decisions are contracts. Details identified as proposals, hypotheses, or open items must not be treated as approved decisions.
 
@@ -23,7 +24,9 @@ This repository contains the Aether Storytelling System architectural specificat
 7. `docs/specifications/cross-system-contracts.md`
 8. `docs/decisions/00001-mvp-decisions.md` — **APPROVED**
 9. `docs/decisions/00002-model-decisions.md` — **APPROVED**
-10. `docs/validations/README.md` and the individual records.
+10. `docs/specifications/mvp-scope.md` — all 31 validations required for MVP
+11. `docs/specifications/implementation-roadmap.md` — phased delivery and release gates
+12. `docs/validations/README.md` and the individual records.
 
 ## Scope
 
@@ -176,8 +179,9 @@ python -m tools.model_benchmark \
 ```
 
 The benchmark records correctness gates, hidden-fact leakage, latency, and
-VRAM use. No model, lifecycle policy, or concurrency limit is selected by the
-harness.
+VRAM use for that user's hardware/configuration. No model, lifecycle policy, or
+concurrency limit is selected by the harness, and users may provide their own
+compatible local service/model or explicitly opt into a future API provider.
 
 ## Documentation integrity
 

@@ -11,8 +11,10 @@ Before implementing any functionality:
 2. Consult the four documents in `docs/architecture/`.
 3. Consult the cross-system contracts in `docs/specifications/cross-system-contracts.md`.
 4. Consult the approved foundational decision in `docs/decisions/00001-mvp-decisions.md`.
-5. Consult the applicable validation in `docs/validations/`.
-6. Consult the approved operational model in `docs/decisions/00002-model-decisions.md`.
+5. Consult the approved operational model in `docs/decisions/00002-model-decisions.md`.
+6. Consult the MVP scope freeze in `docs/specifications/mvp-scope.md`.
+7. Consult the applicable validation in `docs/validations/`.
+8. Consult the applicable phase in `docs/specifications/implementation-roadmap.md`.
 
 In case of conflict:
 - Do not silently choose an interpretation.
@@ -88,3 +90,6 @@ Every change must:
 - English is mandatory across source code, names, identifiers, documentation, tests, prompts, comments, logs, user/developer-facing artifacts, and generated artifacts. Preserve existing externally visible or technical identifiers verbatim when they are approved contracts or compatibility requirements.
 - Development is a monorepo of bounded packages with explicit cross-package contracts, package-level instructions/tests, and locally selectable package agent contexts.
 - Keep conflicts surfaced instead of silently resolving them.
+- The MVP includes all 31 validation areas. A table/contract alone does not make
+  a domain complete; it must be represented, executable, integrated, and
+  acceptance-tested.

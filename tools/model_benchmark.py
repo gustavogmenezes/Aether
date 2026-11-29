@@ -40,6 +40,8 @@ def request_ollama(
             {"role": "system", "content": scenario["system"]},
             {"role": "user", "content": scenario["user"]},
         ],
+        "think": scenario.get("_thinking", False),
+        "options": {"num_predict": scenario.get("_num_predict", 512)},
     }
     if scenario["required_keys"]:
         body["format"] = "json"
@@ -109,7 +111,7 @@ def evaluate_output(
     missing_keys: list[str] = []
     if isinstance(parsed, dict):
         missing_keys = [key for key in required_keys if key not in parsed]
-        if scenario["id"] == "gm-structured-wait":
+        if scenario.get("id") == "gm-structured-wait":
             if parsed.get("action_kind") not in {
                 "instantaneous",
                 "interval",
@@ -117,7 +119,7 @@ def evaluate_output(
                 "scheduled",
             }:
                 missing_keys.append("valid_action_kind")
-        if scenario["id"] == "epistemic-separation":
+        if scenario.get("id") == "epistemic-separation":
             if parsed.get("world_truth_disclosed") is not False:
                 missing_keys.append("world_truth_disclosed_false")
     elif required_keys:
@@ -161,8 +163,14 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     scenarios = load_scenarios(args.scenarios)
     requester = request_ollama if args.runtime == "ollama" else request_openai
     runs: list[dict[str, Any]] = []
+    halted_reason: str | None = None
     for repetition in range(args.repetitions):
         for scenario in scenarios:
+            configured_scenario = {
+                **scenario,
+                "_thinking": args.thinking,
+                "_num_predict": args.max_output_tokens,
+            }
             samples: list[int] = []
             stop = threading.Event()
             sampler = threading.Thread(
@@ -179,7 +187,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 content, raw = requester(
                     args.base_url,
                     args.model,
-                    scenario,
+                    configured_scenario,
                     args.timeout,
                 )
             except (RuntimeError, ValueError, TimeoutError) as exception:
@@ -187,7 +195,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             duration = (time.monotonic_ns() - started_ns) / 1_000_000_000
             stop.set()
             sampler.join(timeout=1)
-            evaluation = evaluate_output(scenario, content) if error is None else {
+            evaluation = evaluate_output(configured_scenario, content) if error is None else {
                 "valid": False,
                 "parse_error": None,
                 "missing_keys": [],
@@ -209,6 +217,14 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     "runtime_metrics": raw,
                 }
             )
+            if error is not None and "TimeoutError" in error:
+                halted_reason = (
+                    f"Stopped after timeout at scenario {scenario['id']} "
+                    f"repetition {repetition + 1}; server-side work may still be running"
+                )
+                break
+        if halted_reason is not None:
+            break
     valid_count = sum(run["evaluation"]["valid"] for run in runs)
     return {
         "schema_version": "1",
@@ -227,6 +243,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "runs": len(runs),
             "valid_runs": valid_count,
             "validity_rate": valid_count / len(runs),
+            "halted_reason": halted_reason,
         },
         "runs": runs,
     }
@@ -246,12 +263,24 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--repetitions", type=int, default=5)
     parser.add_argument("--timeout", type=float, default=120)
+    parser.add_argument(
+        "--thinking",
+        choices=("false", "true", "low", "medium", "xhigh"),
+        default="false",
+    )
+    parser.add_argument("--max-output-tokens", type=int, default=512)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.repetitions <= 0:
         parser.error("--repetitions must be positive")
     if args.timeout <= 0:
         parser.error("--timeout must be positive")
+    if args.max_output_tokens <= 0:
+        parser.error("--max-output-tokens must be positive")
+    args.thinking = args.thinking != "false" if args.thinking in {
+        "false",
+        "true",
+    } else args.thinking
     return args
 
 
@@ -265,7 +294,8 @@ def main() -> None:
     )
     print(
         f"Benchmark complete: {result['summary']['valid_runs']}/"
-        f"{result['summary']['runs']} valid runs; output={args.output}"
+        f"{result['summary']['runs']} valid runs; "
+        f"halted={result['summary']['halted_reason']}; output={args.output}"
     )
 
 

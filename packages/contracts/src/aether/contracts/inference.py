@@ -25,6 +25,7 @@ class InferenceRequest(BaseModel):
     messages: tuple[InferenceMessage, ...]
     temperature: float = Field(default=0, ge=0, le=2)
     max_output_tokens: int | None = Field(default=None, gt=0)
+    thinking: bool | str = False
     response_schema: dict[str, object] | None = None
 
 

@@ -33,6 +33,7 @@ class OllamaProvider:
                 for item in request.messages
             ],
             "options": options,
+            "think": request.thinking,
         }
         if request.response_schema is not None:
             body["format"] = request.response_schema

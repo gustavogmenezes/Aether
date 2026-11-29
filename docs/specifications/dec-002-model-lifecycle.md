@@ -26,4 +26,13 @@ Define and approve:
 Measure cold and warm load time, unload/reclaim time, request cancellation
 behavior, failure recovery, and peak memory during transitions.
 
-No lifecycle value is approved in this draft.
+## User configuration
+
+Lifecycle values are profile-specific and must remain user-configurable.
+Timeout, keep-alive, unloading, queueing, and cancellation policies may differ
+across hardware, runtimes, and selected models. The system must reject or
+cancel explicitly on the configured limit rather than silently fall back to a
+different model.
+
+No numeric timeout, keep-alive period, unload policy, or coexistence rule is
+approved yet.

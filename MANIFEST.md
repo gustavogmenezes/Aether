@@ -12,6 +12,8 @@
 - Glossary
 - Implementation roadmap (proposed)
 - Decision status / open items
+- All-domain MVP scope freeze
+- Phase M0–M12 all-validation implementation roadmap
 - Python monorepo with package-level contexts for contracts, domain, engines, application, and infrastructure
 - SQLite/Alembic transactional-core implementation and tests
 - ADR 0001 for the initial transactional-core technology
@@ -85,5 +87,6 @@
 - Runtime-neutral local benchmark harness and candidate scenario suite
 - ADR 0017 for Ollama now and optional external API providers later
 - `InferenceProviderPort`, Ollama HTTP adapter, and structured Game Master/Narrator provider adapters
+- ADR 0018 for the all-31-domain MVP scope freeze
 
 Generated as a documentation handoff package. Review the traceability note for validations whose original prose was not fully available. The two decision records are approved; their unresolved derived technical specifications remain non-binding until separately specified and approved.

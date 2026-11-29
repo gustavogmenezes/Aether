@@ -28,5 +28,13 @@ Approve capability-to-model mappings containing:
 - A model that violates epistemic, causality, or schema contracts cannot pass on
   speed alone.
 
-No selection is made in this draft because local model evidence is not yet
-available.
+## User selection
+
+The repository does not prescribe a model family, parameter count,
+quantization, or capability assignment. A user may select an installed local
+model or later configure an explicitly opted-in API model. Benchmark evidence
+must be recorded for that user's hardware and selected candidate.
+
+No project-wide model selection is made in this draft. A future approved
+selection must describe a baseline capability mapping while preserving the
+user's ability to choose another compatible provider/model.

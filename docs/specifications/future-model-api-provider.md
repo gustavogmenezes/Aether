@@ -20,6 +20,8 @@ contract for a user-supplied model service or API.
   apply to local and external providers.
 - Users select capability-to-model mappings; the system does not silently
   redirect a local request to a paid remote service.
+- Benchmark results are local to the user's hardware/configuration and are not
+  used to permanently favor or prohibit a model family for other users.
 - Requests sent externally must have an explicit user action and a clear
   data-boundary policy for prompt/context content.
 
